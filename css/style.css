@@ -395,7 +395,7 @@ body.zoom-ativo .wa-float { visibility: hidden; }
 
 /* ---------- Home (gateway to all services) ---------- */
 .home-hero {
-  position: relative; overflow: hidden; isolation: isolate; background: var(--ink);
+  position: relative; overflow: hidden; isolation: isolate;
   color: var(--on-ink); padding-block: clamp(28px, 4vw, 56px) clamp(64px, 9vw, 104px);
 }
 /* Slow-moving sand glow behind the hero */
@@ -405,8 +405,10 @@ body.zoom-ativo .wa-float { visibility: hidden; }
   animation: brilho 18s ease-in-out infinite alternate;
 }
 @keyframes brilho { 0% { transform: translate(0, 0); } 50% { transform: translate(-38vw, 18vmax); } 100% { transform: translate(-12vw, 6vmax); } }
-/* Dot grid that breathes on its own and lights up around the pointer (drawn by main.js) */
-.hero-pontos { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+/* Dot grid that breathes on its own and lights up around the pointer (drawn by main.js).
+   It stays fixed behind the whole home page, so the sections there let it show through. */
+.hero-pontos { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.home .soft { background: color-mix(in srgb, var(--bg-soft) 55%, transparent); }
 .home-hero-inner { display: grid; justify-items: center; gap: 22px; text-align: center; }
 .home-hero .eyebrow { color: var(--wa); margin: 0; }
 .home-hero h1 { font-family: var(--f-title); font-weight: 900; font-size: clamp(2.1rem, 5.2vw, 3.7rem); line-height: 1.12; max-width: 20ch; }

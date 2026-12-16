@@ -250,17 +250,17 @@
   var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var temIO = "IntersectionObserver" in window;
 
-  // Home hero: grid of sand dots. A slow wave makes it breathe; around the pointer the dots light up and move aside.
+  // Home page: grid of sand dots fixed behind the whole page. A slow wave makes it breathe; around the pointer the dots light up and move aside.
   var tela = document.getElementById("hero-pontos");
   if (tela && tela.getContext) {
-    var ctx = tela.getContext("2d"), heroSec = tela.parentNode;
+    var ctx = tela.getContext("2d");
     var hex = (getComputedStyle(document.documentElement).getPropertyValue("--wa").trim() || "#c5b393").replace("#", "");
     if (hex.length === 3) hex = hex.replace(/./g, "$&$&");
     var n = parseInt(hex, 16), rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(",");
-    var W = 0, H = 0, PASSO = 30, rato = { x: -1e4, y: -1e4 }, heroVisivel = true, quadro = 0;
+    var W = 0, H = 0, PASSO = 30, rato = { x: -1e4, y: -1e4 }, quadro = 0;
     var medir = function () {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = heroSec.clientWidth; H = heroSec.clientHeight;
+      W = tela.clientWidth; H = tela.clientHeight;
       tela.width = W * dpr; tela.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
@@ -278,16 +278,15 @@
         }
       }
     };
-    var ciclo = function (t) { quadro = 0; desenhar(t); if (!calmo && heroVisivel) quadro = requestAnimationFrame(ciclo); };
-    var arrancar = function () { if (calmo) desenhar(0); else if (!quadro) quadro = requestAnimationFrame(ciclo); };
-    medir(); arrancar();
+    var ciclo = function (t) { desenhar(t); quadro = requestAnimationFrame(ciclo); };
+    medir();
+    if (calmo) desenhar(0); else quadro = requestAnimationFrame(ciclo);
     window.addEventListener("resize", function () { medir(); if (calmo) desenhar(0); });
-    heroSec.addEventListener("pointermove", function (e) {
-      var r = heroSec.getBoundingClientRect(); rato.x = e.clientX - r.left; rato.y = e.clientY - r.top;
+    window.addEventListener("pointermove", function (e) {
+      rato.x = e.clientX; rato.y = e.clientY;
       if (calmo) desenhar(0);
-    });
-    heroSec.addEventListener("pointerleave", function () { rato.x = rato.y = -1e4; if (calmo) desenhar(0); });
-    if (temIO) new IntersectionObserver(function (es) { heroVisivel = es[0].isIntersecting; if (heroVisivel) arrancar(); }).observe(heroSec);
+    }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", function () { rato.x = rato.y = -1e4; if (calmo) desenhar(0); });
   }
 
   // Service icons animate on hover (CSS). On touch screens there is no hover, so they play while the card is in the middle of the screen.
